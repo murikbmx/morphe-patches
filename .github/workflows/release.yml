@@ -35,7 +35,16 @@ jobs:
       - name: Build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :patches:buildAndroid generatePatchesList clean
+        # Убрали clean в конце, чтобы сохранить собранные файлы
+        run: ./gradlew :patches:buildAndroid generatePatchesList
+
+      - name: Upload MPP Artifact
+        # Этот шаг позволит скачать файл напрямую из GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: morphe-patches-build
+          path: patches/build/libs/*.mpp
+          if-no-files-found: error
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
